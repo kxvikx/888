@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clicker Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #667eea;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .clicker-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .clicker-btn {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 60px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .clicker-btn:active {
+            transform: scale(0.95);
+        }
+
+        .clicker-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .cps {
+            color: #666;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 15px 20px;
+            cursor: pointer;
+            color: #666;
+            font-weight: bold;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .upgrades {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .upgrade-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid #eee;
+            transition: all 0.3s;
+        }
+
+        .upgrade-item:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .upgrade-item.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .upgrade-info h3 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .upgrade-info p {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .upgrade-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            white-space: nowrap;
+            margin-left: 10px;
+            transition: all 0.3s;
+        }
+
+        .upgrade-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .upgrade-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .cost {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .clicker-btn {
+                width: 120px;
+                height: 120px;
+                font-size: 50px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+
+        .floating-text {
+            position: fixed;
+            pointer-events: none;
+            font-weight: bold;
+            color: #667eea;
+            font-size: 24px;
+            animation: float-up 1s ease-out forwards;
+        }
+
+        @keyframes float-up {
+            to {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Cookie Clicker</h1>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">Cookies</div>
+                <div class="stat-value" id="cookieCount">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Per Second</div>
+                <div class="stat-value" id="cpsDisplay">0</div>
+            </div>
+        </div>
+
+        <div class="clicker-section">
+            <button class="clicker-btn" id="clickerBtn">🍪</button>
+            <div class="cps">Earn <span id="earnPerClick">1</span> per click</div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="upgrades">Upgrades</button>
+            <button class="tab-btn" data-tab="buildings">Buildings</button>
+        </div>
+
+        <div id="upgrades" class="tab-content active">
+            <div class="upgrades" id="upgradesList"></div>
+        </div>
+
+        <div id="buildings" class="tab-content">
+            <div class="upgrades" id="buildingsList"></div>
+        </div>
+    </div>
+
+    <script>
+        const game = {
+            cookies: 0,
+            cps: 0,
+            perClick: 1,
+
+            upgrades: [
+                { id: 1, name: 'Better Hands', description: 'Click power +1', cost: 10, effect: () => { game.perClick += 1; } },
+                { id: 2, name: 'Stronger Hands', description: 'Click power +5', cost: 50, effect: () => { game.perClick += 5; } },
+                { id: 3, name: 'Super Hands', description: 'Click power +25', cost: 500, effect: () => { game.perClick += 25; } },
+                { id: 4, name: 'Legendary Hands', description: 'Click power +100', cost: 5000, effect: () => { game.perClick += 100; } },
+            ],
+
+            buildings: [
+                { id: 1, name: 'Cursor', description: 'Clicking power', baseCost: 15, baseProduction: 0.1, owned: 0 },
+                { id: 2, name: 'Grandma', description: 'A nice grandma to help', baseCost: 100, baseProduction: 1, owned: 0 },
+                { id: 3, name: 'Farm', description: 'Grows cookies', baseCost: 1100, baseProduction: 8, owned: 0 },
+                { id: 4, name: 'Factory', description: 'Produces cookies', baseCost: 12000, baseProduction: 47, owned: 0 },
+                { id: 5, name: 'Bank', description: 'Generates cookies', baseCost: 130000, baseProduction: 260, owned: 0 },
+                { id: 6, name: 'Wizard Tower', description: 'Magical cookies', baseCost: 1400000, baseProduction: 1400, owned: 0 },
+            ],
+
+            purchasedUpgrades: new Set(),
+        };
+
+        function updateDisplay() {
+            document.getElementById('cookieCount').textContent = Math.floor(game.cookies);
+            document.getElementById('cpsDisplay').textContent = game.cps.toFixed(1);
+            document.getElementById('earnPerClick').textContent = game.perClick;
+            renderUpgrades();
+            renderBuildings();
+        }
+
+        function click(e) {
+            game.cookies += game.perClick;
+            createFloatingText(game.perClick, e);
+            updateDisplay();
+        }
+
+        function createFloatingText(amount, e) {
+            const text = document.createElement('div');
+            text.className = 'floating-text';
+            text.textContent = '+' + amount;
+            text.style.left = e.clientX + 'px';
+            text.style.top = e.clientY + 'px';
+            document.body.appendChild(text);
+            setTimeout(() => text.remove(), 1000);
+        }
+
+        function purchaseUpgrade(id) {
+            const upgrade = game.upgrades.find(u => u.id === id);
+            if (upgrade && game.cookies >= upgrade.cost && !game.purchasedUpgrades.has(id)) {
+                game.cookies -= upgrade.cost;
+                game.purchasedUpgrades.add(id);
+                upgrade.effect();
+                updateDisplay();
+            }
+        }
+
+        function purchaseBuilding(id) {
+            const building = game.buildings.find(b => b.id === id);
+            if (building && game.cookies >= building.baseCost) {
+                game.cookies -= building.baseCost;
+                building.owned += 1;
+                game.cps += building.baseProduction;
+                updateDisplay();
+            }
+        }
+
+        function renderUpgrades() {
+            const list = document.getElementById('upgradesList');
+            list.innerHTML = game.upgrades.map(upgrade => {
+                const purchased = game.purchasedUpgrades.has(upgrade.id);
+                const canAfford = game.cookies >= upgrade.cost;
+                return `
+                    <div class="upgrade-item ${!canAfford && !purchased ? 'disabled' : ''}">
+                        <div class="upgrade-info">
+                            <h3>${upgrade.name}</h3>
+                            <p>${upgrade.description}</p>
+                        </div>
+                        <button class="upgrade-btn"
+                                onclick="purchaseUpgrade(${upgrade.id})"
+                                ${purchased ? 'disabled' : ''}>
+                            ${purchased ? 'Owned' : `<span class="cost">${upgrade.cost}</span>`}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderBuildings() {
+            const list = document.getElementById('buildingsList');
+            list.innerHTML = game.buildings.map(building => {
+                const cost = Math.floor(building.baseCost * Math.pow(1.15, building.owned));
+                const canAfford = game.cookies >= cost;
+                return `
+                    <div class="upgrade-item ${!canAfford ? 'disabled' : ''}">
+                        <div class="upgrade-info">
+                            <h3>${building.name} <small style="color: #667eea;">(${building.owned})</small></h3>
+                            <p>${building.baseProduction.toFixed(1)} cookies/sec</p>
+                        </div>
+                        <button class="upgrade-btn"
+                                onclick="purchaseBuilding(${building.id})"
+                                ${!canAfford ? 'disabled' : ''}>
+                            <span class="cost">${cost}</span>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Game loop
+        setInterval(() => {
+            if (game.cps > 0) {
+                game.cookies += game.cps / 10;
+                updateDisplay();
+            }
+        }, 100);
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Click handler
+        document.getElementById('clickerBtn').addEventListener('click', click);
+
+        // Initial render
+        updateDisplay();
+    </script>
+</body>
+</html>
